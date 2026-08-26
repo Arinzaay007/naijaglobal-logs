@@ -105,7 +105,10 @@ export function Footer() {
             © {new Date().getFullYear()} Naijaglobal Logs. All rights reserved.
           </p>
           <p className="text-xs text-white/50">
-            E dey for here. 🇳🇬
+            <span className="font-accent text-sm text-[var(--color-lime)]/80">
+              E dey for here.
+            </span>{" "}
+            🇳🇬
           </p>
         </div>
       </div>

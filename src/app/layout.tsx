@@ -6,14 +6,21 @@ import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { AuthProvider } from "@/lib/auth-context";
 
-const inter = localFont({
-  src: "./fonts/inter-var.woff2",
-  variable: "--font-inter",
+const body = localFont({
+  src: "./fonts/manrope-var.woff2",
+  variable: "--font-body",
 });
 
 const display = localFont({
-  src: "./fonts/inter-tight-var.woff2",
+  src: "./fonts/bricolage-var.woff2",
   variable: "--font-display",
+});
+
+const accent = localFont({
+  src: "./fonts/instrument-serif-italic.woff2",
+  variable: "--font-accent",
+  weight: "400",
+  style: "italic",
 });
 
 export const metadata: Metadata = {
@@ -36,8 +43,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${display.variable}`}>
-      <body className={`${inter.className} min-h-screen flex flex-col`}>
+    <html
+      lang="en"
+      className={`${body.variable} ${display.variable} ${accent.variable}`}
+    >
+      <body className={`${body.className} min-h-screen flex flex-col`}>
         <AuthProvider>
           <Navbar />
           <main className="flex-1">{children}</main>

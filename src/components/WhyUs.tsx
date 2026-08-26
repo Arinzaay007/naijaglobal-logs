@@ -29,7 +29,9 @@ export function WhyUs() {
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-extrabold leading-tight tracking-tight text-[var(--color-text)]">
               No long story.{" "}
-              <span className="gradient-text">Just quality accounts.</span>
+              <span className="gradient-text font-accent font-normal">
+                Just quality accounts.
+              </span>
             </h2>
             <p className="mt-4 text-[var(--color-text-muted)] leading-relaxed">
               We built a smoother way to buy social media accounts — simple

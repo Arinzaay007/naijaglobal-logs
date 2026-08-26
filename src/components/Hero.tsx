@@ -58,7 +58,7 @@ export function Hero() {
                 <br />
                 you need.
                 <br />
-                <span className="text-[var(--color-lime)]">
+                <span className="font-accent font-normal text-[var(--color-lime)]">
                   E dey for here.
                 </span>
               </h1>

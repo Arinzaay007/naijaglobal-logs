@@ -28,12 +28,22 @@ html {
 body {
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body), "Manrope", "Inter", system-ui, -apple-system,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 .font-display {
-  font-family: var(--font-display), "Inter Tight", "Inter", system-ui, sans-serif;
+  font-family: var(--font-display), "Bricolage Grotesque", "Inter Tight",
+    system-ui, sans-serif;
+}
+
+/* Italic-serif accent for pidgin punchlines */
+.font-accent {
+  font-family: var(--font-accent), "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 /* Custom scrollbar */

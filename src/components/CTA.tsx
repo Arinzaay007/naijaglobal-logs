@@ -13,7 +13,9 @@ export function CTA() {
           <div className="relative">
             <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
               Your next social account{" "}
-              <span className="text-[var(--color-lime)]">dey here.</span>
+              <span className="font-accent font-normal text-[var(--color-lime)]">
+                dey here.
+              </span>
             </h2>
             <p className="mt-4 text-white/70 max-w-lg mx-auto">
               Explore verified listings and get the access you need without the

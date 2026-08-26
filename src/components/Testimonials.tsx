@@ -23,7 +23,10 @@ export function Testimonials() {
             Customer reviews
           </p>
           <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--color-text)]">
-            What our customers dey say
+            What our customers{" "}
+            <span className="font-accent font-normal text-[var(--color-primary-dark)]">
+              dey say
+            </span>
           </h2>
         </div>
 
