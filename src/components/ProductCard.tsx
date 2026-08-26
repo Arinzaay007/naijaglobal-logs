@@ -31,7 +31,7 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <Link
       href={`/product/${product.id}`}
-      className="group relative flex flex-col bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl overflow-hidden hover:border-[var(--color-primary)]/40 transition-all hover:shadow-lg hover:shadow-[var(--color-primary)]/5"
+      className="group relative flex flex-col bg-white border border-[var(--color-border)] rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:shadow-[#0d5c2c]/8 hover:-translate-y-1 transition-all"
     >
       {/* Badge */}
       {product.badge && (
@@ -49,21 +49,21 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="p-5 pb-3">
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-[var(--color-surface-2)] flex items-center justify-center text-sm font-bold text-[var(--color-text-muted)]">
+            <span className="w-8 h-8 rounded-lg bg-[#e5f5e9] flex items-center justify-center text-sm font-bold text-[var(--color-deep)]">
               {product.icon}
             </span>
-            <span className="text-xs font-medium text-[var(--color-text-muted)]">
+            <span className="text-xs font-semibold text-[var(--color-text-muted)]">
               {product.platform}
             </span>
           </div>
           <span
             className={cn(
-              "text-xs font-medium px-2 py-0.5 rounded-full",
+              "text-xs font-semibold px-2 py-0.5 rounded-full",
               product.stock > 50
-                ? "bg-green-500/10 text-green-400"
+                ? "bg-green-500/10 text-green-700"
                 : product.stock > 20
-                ? "bg-yellow-500/10 text-yellow-400"
-                : "bg-red-500/10 text-red-400"
+                ? "bg-yellow-500/10 text-yellow-700"
+                : "bg-red-500/10 text-red-600"
             )}
           >
             {product.stock} in stock
@@ -71,8 +71,8 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
 
         <div className="flex items-center gap-1.5 mb-2">
-          <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
-          <span className="text-xs font-medium text-white">
+          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+          <span className="text-xs font-semibold text-[var(--color-text)]">
             {product.rating}
           </span>
           <span className="text-xs text-[var(--color-text-muted)]">
@@ -80,7 +80,7 @@ export function ProductCard({ product }: { product: Product }) {
           </span>
         </div>
 
-        <h3 className="text-[15px] font-semibold text-white leading-snug group-hover:text-[var(--color-primary)] transition-colors line-clamp-2">
+        <h3 className="text-[15px] font-bold text-[var(--color-text)] leading-snug group-hover:text-[var(--color-primary-dark)] transition-colors line-clamp-2">
           {product.title}
         </h3>
         <p className="mt-1.5 text-xs text-[var(--color-text-muted)] leading-relaxed line-clamp-2">
@@ -94,9 +94,9 @@ export function ProductCard({ product }: { product: Product }) {
           <span className="text-xs text-[var(--color-text-muted)]">
             Per quantity
           </span>
-          <p className="text-lg font-bold text-[var(--color-primary)]">
+          <p className="text-lg font-extrabold text-[var(--color-deep)]">
             {product.price.toLocaleString()}{" "}
-            <span className="text-xs font-medium text-[var(--color-text-muted)]">
+            <span className="text-xs font-semibold text-[var(--color-text-muted)]">
               NGC
             </span>
           </p>
@@ -104,12 +104,12 @@ export function ProductCard({ product }: { product: Product }) {
         <button
           onClick={handleAdd}
           className={cn(
-            "flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-all",
+            "flex items-center gap-1.5 px-4 py-2 text-sm font-bold rounded-lg transition-all",
             justAdded
-              ? "bg-green-500/20 text-green-400"
+              ? "bg-green-500/15 text-green-700"
               : inCart
-              ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20"
-              : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-dark)]"
+              ? "bg-[var(--color-primary)]/10 text-[var(--color-primary-dark)] hover:bg-[var(--color-primary)]/20"
+              : "bg-[var(--color-deep)] text-white hover:bg-[var(--color-deep-2)]"
           )}
         >
           {justAdded ? (

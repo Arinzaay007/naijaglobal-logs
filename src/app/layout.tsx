@@ -1,9 +1,27 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { AuthProvider } from "@/lib/auth-context";
+
+const body = localFont({
+  src: "./fonts/manrope-var.woff2",
+  variable: "--font-body",
+});
+
+const display = localFont({
+  src: "./fonts/bricolage-var.woff2",
+  variable: "--font-display",
+});
+
+const accent = localFont({
+  src: "./fonts/instrument-serif-italic.woff2",
+  variable: "--font-accent",
+  weight: "400",
+  style: "italic",
+});
 
 export const metadata: Metadata = {
   title: "Naijaglobal Logs — E Dey For Here",
@@ -25,8 +43,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen flex flex-col">
+    <html
+      lang="en"
+      className={`${body.variable} ${display.variable} ${accent.variable}`}
+    >
+      <body className={`${body.className} min-h-screen flex flex-col`}>
         <AuthProvider>
           <Navbar />
           <main className="flex-1">{children}</main>

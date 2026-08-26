@@ -11,19 +11,26 @@ const platforms = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--color-border)] bg-[var(--color-surface)]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+    <footer className="bg-[#06301a] text-white">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="md:col-span-1">
-            <Link href="/" className="text-lg font-bold tracking-tight">
-              <span className="text-[var(--color-primary)]">N</span>
-              <span className="text-white">Naijaglobal</span>{" "}
-              <span className="text-[var(--color-text-muted)] text-sm font-medium">
-                LOGS
+            <Link href="/" className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1a9a4a] to-[var(--color-deep)] flex items-center justify-center text-white font-display font-extrabold text-lg">
+                N
+              </span>
+              <span className="flex flex-col leading-none">
+                <span className="font-display font-extrabold text-[17px] tracking-tight text-white">
+                  Naijaglobal
+                </span>
+                <span className="mt-0.5 text-[8px] font-bold tracking-[0.35em] text-white/60">
+                  <span className="text-[var(--color-lime)]">—</span> LOGS{" "}
+                  <span className="text-[var(--color-lime)]">—</span>
+                </span>
               </span>
             </Link>
-            <p className="mt-3 text-sm text-[var(--color-text-muted)] leading-relaxed">
+            <p className="mt-4 text-sm text-white/60 leading-relaxed">
               Nigeria&apos;s trusted social account marketplace. Quality logs,
               fast delivery, real support.
             </p>
@@ -31,9 +38,7 @@ export function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h4 className="text-sm font-semibold text-white mb-4">
-              Quick Links
-            </h4>
+            <h4 className="text-sm font-bold text-white mb-4">Quick Links</h4>
             <ul className="space-y-2.5">
               {[
                 { href: "/shop", label: "Shop All" },
@@ -43,7 +48,7 @@ export function Footer() {
                 <li key={l.href}>
                   <Link
                     href={l.href}
-                    className="text-sm text-[var(--color-text-muted)] hover:text-white transition-colors"
+                    className="text-sm text-white/60 hover:text-[var(--color-lime)] transition-colors"
                   >
                     {l.label}
                   </Link>
@@ -54,15 +59,13 @@ export function Footer() {
 
           {/* Platforms */}
           <div>
-            <h4 className="text-sm font-semibold text-white mb-4">
-              Platforms
-            </h4>
+            <h4 className="text-sm font-bold text-white mb-4">Platforms</h4>
             <ul className="space-y-2.5">
               {platforms.map((p) => (
                 <li key={p}>
                   <Link
                     href={`/shop?platform=${encodeURIComponent(p)}`}
-                    className="text-sm text-[var(--color-text-muted)] hover:text-white transition-colors"
+                    className="text-sm text-white/60 hover:text-[var(--color-lime)] transition-colors"
                   >
                     {p}
                   </Link>
@@ -73,14 +76,14 @@ export function Footer() {
 
           {/* Support */}
           <div>
-            <h4 className="text-sm font-semibold text-white mb-4">Support</h4>
+            <h4 className="text-sm font-bold text-white mb-4">Support</h4>
             <ul className="space-y-2.5">
               <li>
                 <a
                   href="https://wa.me/2347014841317"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-[var(--color-text-muted)] hover:text-white transition-colors"
+                  className="text-sm text-white/60 hover:text-[var(--color-lime)] transition-colors"
                 >
                   WhatsApp Support
                 </a>
@@ -88,7 +91,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/dashboard"
-                  className="text-sm text-[var(--color-text-muted)] hover:text-white transition-colors"
+                  className="text-sm text-white/60 hover:text-[var(--color-lime)] transition-colors"
                 >
                   My Orders
                 </Link>
@@ -97,12 +100,15 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-[var(--color-border)] flex flex-col sm:flex-row justify-between items-center gap-4">
-          <p className="text-xs text-[var(--color-text-muted)]">
+        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4">
+          <p className="text-xs text-white/50">
             © {new Date().getFullYear()} Naijaglobal Logs. All rights reserved.
           </p>
-          <p className="text-xs text-[var(--color-text-muted)]">
-            E dey for here. 🇳🇬
+          <p className="text-xs text-white/50">
+            <span className="font-accent text-sm text-[var(--color-lime)]/80">
+              E dey for here.
+            </span>{" "}
+            🇳🇬
           </p>
         </div>
       </div>
