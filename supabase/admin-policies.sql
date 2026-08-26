@@ -36,3 +36,17 @@ CREATE POLICY "Allow insert orders"
 CREATE POLICY "Allow update orders"
   ON public.orders FOR UPDATE
   USING (TRUE);
+
+-- Allow admins (client-side admin key flow) to view all orders
+-- NOTE: permissive on purpose, matching the other admin policies above —
+-- anyone holding the anon key can read orders. Tighten with Supabase admin
+-- roles / service-role backend when the store grows.
+CREATE POLICY "Allow view all orders"
+  ON public.orders FOR SELECT
+  USING (TRUE);
+
+-- Admins view customer names/emails embedded in order queries
+-- (PostgREST applies RLS to embedded relations too)
+CREATE POLICY "Allow view all profiles"
+  ON public.profiles FOR SELECT
+  USING (TRUE);

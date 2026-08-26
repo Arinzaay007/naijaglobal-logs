@@ -46,6 +46,7 @@ This creates:
 - ✅ Row Level Security policies (read-your-own-data)
 - ✅ Write policies (wallet updates, coin transactions, order creation —
   **required for deposits & purchases to work**)
+- ✅ Admin read policies (view all orders + customer profiles for `/admin`)
 - ✅ Atomic `increment_balance` function for safe balance updates
 - ✅ Auto-create profile + wallet on signup
 

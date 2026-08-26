@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
+import { AdminOrders } from "@/components/AdminOrders";
 import { cn } from "@/lib/utils";
 import {
   Plus,
@@ -67,6 +68,7 @@ export default function AdminPage() {
   const [filterPlatform, setFilterPlatform] = useState("All");
   const [adminKey, setAdminKey] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
+  const [tab, setTab] = useState<"products" | "orders">("products");
 
   const fetchProducts = useCallback(async () => {
     const { data, error } = await supabase
@@ -198,7 +200,7 @@ export default function AdminPage() {
           <Package className="w-12 h-12 mx-auto text-[var(--color-primary)] mb-4" />
           <h1 className="text-2xl font-bold mb-2">Admin Access</h1>
           <p className="text-sm text-[var(--color-text-muted)] mb-6">
-            Enter the admin key to manage products.
+            Enter the admin key to manage products &amp; orders.
           </p>
           <input
             type="password"
@@ -234,26 +236,55 @@ export default function AdminPage() {
     <section className="py-8">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold">Product Manager</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold">Admin Panel</h1>
             <p className="mt-1 text-[var(--color-text-muted)]">
-              {products.length} products · Manage your catalogue
+              Manage your catalogue &amp; customer orders
             </p>
           </div>
-          <button
-            onClick={() => {
-              setAdding(true);
-              setEditing(null);
-              setForm(emptyProduct);
-              setFeatureInput("");
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-semibold rounded-xl transition-all"
-          >
-            <Plus className="w-4 h-4" /> Add Product
-          </button>
+          {tab === "products" && (
+            <button
+              onClick={() => {
+                setAdding(true);
+                setEditing(null);
+                setForm(emptyProduct);
+                setFeatureInput("");
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-semibold rounded-xl transition-all"
+            >
+              <Plus className="w-4 h-4" /> Add Product
+            </button>
+          )}
         </div>
 
+        {/* Tabs */}
+        <div className="flex gap-1 p-1 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl mb-8 w-fit">
+          {(
+            [
+              { id: "products" as const, label: "Products" },
+              { id: "orders" as const, label: "Orders" },
+            ]
+          ).map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={cn(
+                "px-5 py-2 text-sm font-medium rounded-lg transition-all",
+                tab === t.id
+                  ? "bg-[var(--color-primary)] text-white"
+                  : "text-[var(--color-text-muted)] hover:text-white"
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "orders" ? (
+          <AdminOrders />
+        ) : (
+        <div>
         {/* Message */}
         {message && (
           <div
@@ -639,6 +670,8 @@ export default function AdminPage() {
               </div>
             )}
           </div>
+        )}
+        </div>
         )}
       </div>
     </section>
