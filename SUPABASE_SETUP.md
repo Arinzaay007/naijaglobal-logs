@@ -34,6 +34,8 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJxxxxxxx...
 3. Click **Run** (or press Ctrl+Enter)
 4. Create a **second query**, paste contents of `supabase/balance-function.sql`
 5. Click **Run**
+6. Create a **third query**, paste contents of `supabase/admin-policies.sql`
+7. Click **Run**
 
 This creates:
 - ✅ `profiles` table (user accounts)
@@ -41,8 +43,16 @@ This creates:
 - ✅ `coin_transactions` table (deposit/purchase/refund history)
 - ✅ `products` table (seeded with 8 products)
 - ✅ `orders` table
-- ✅ Row Level Security policies
+- ✅ Row Level Security policies (read-your-own-data)
+- ✅ Write policies (wallet updates, coin transactions, order creation —
+  **required for deposits & purchases to work**)
+- ✅ Atomic `increment_balance` function for safe balance updates
 - ✅ Auto-create profile + wallet on signup
+
+> ⚠️ **Already set up earlier?** If you ran the old schema but never ran
+> `admin-policies.sql`, run it now — without it, row-level security blocks
+> coin deposits and order creation. (`CREATE POLICY` lines that already exist
+> can be skipped.)
 
 ## Step 5: Enable Email Auth
 

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { coinPackages, useWalletStore } from "@/lib/wallet";
+import { coinPackages } from "@/lib/data";
+import { useWallet } from "@/lib/use-wallet";
+import { useAuth } from "@/lib/auth-context";
 import { cn } from "@/lib/utils";
 import {
   Coins,
@@ -12,40 +14,55 @@ import {
   Shield,
   Zap,
   Star,
+  User,
+  Lock,
+  AlertCircle,
 } from "lucide-react";
 import Link from "next/link";
 
 type PaymentMethod = "card" | "transfer";
 
 export default function CoinsPage() {
-  const { balance, addCoins } = useWalletStore();
+  const { balance, addCoins } = useWallet();
+  const { user, loading: authLoading } = useAuth();
   const [selected, setSelected] = useState<string>("standard");
   const [customAmount, setCustomAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("transfer");
   const [processing, setProcessing] = useState(false);
   const [success, setSuccess] = useState(false);
   const [creditedAmount, setCreditedAmount] = useState(0);
+  const [error, setError] = useState("");
 
   const selectedPkg = coinPackages.find((p) => p.id === selected);
   const isCustom = selected === "custom";
   const customCoins = parseInt(customAmount) || 0;
 
-  const handlePurchase = () => {
-    const coins = isCustom ? customCoins : (selectedPkg?.coins || 0) + (selectedPkg?.bonus || 0);
+  const handlePurchase = async () => {
+    if (!user) return;
+    const coins = isCustom
+      ? customCoins
+      : (selectedPkg?.coins || 0) + (selectedPkg?.bonus || 0);
     if (coins <= 0) return;
 
+    setError("");
     setProcessing(true);
-    setTimeout(() => {
-      addCoins(
-        coins,
-        isCustom
-          ? `Coin deposit — Custom amount`
-          : `Coin deposit — ${selectedPkg?.id} package${selectedPkg?.bonus ? ` (+${selectedPkg.bonus} bonus)` : ""}`
-      );
+
+    const ok = await addCoins(
+      coins,
+      isCustom
+        ? "Coin deposit — Custom amount"
+        : `Coin deposit — ${selectedPkg?.id} package${selectedPkg?.bonus ? ` (+${selectedPkg.bonus} bonus)` : ""}`
+    );
+
+    if (ok) {
       setCreditedAmount(coins);
       setSuccess(true);
-      setProcessing(false);
-    }, 2000);
+    } else {
+      setError(
+        "We couldn't credit your wallet. Make sure your account is set up, then try again."
+      );
+    }
+    setProcessing(false);
   };
 
   if (success) {
@@ -270,7 +287,7 @@ export default function CoinsPage() {
                   Transfer to:
                 </h3>
                 <div className="space-y-2">
-                    {[
+                  {[
                     { label: "Bank", value: "Opay" },
                     { label: "Account Name", value: "Toheeb Damilare Lamido" },
                     { label: "Account Number", value: "7061356504" },
@@ -346,35 +363,68 @@ export default function CoinsPage() {
                 </div>
               </div>
 
-              <button
-                onClick={handlePurchase}
-                disabled={
-                  processing ||
-                  (isCustom ? customCoins <= 0 : !selectedPkg)
-                }
-                className="w-full py-3.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2"
-              >
-                {processing ? (
-                  <>
-                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Processing...
-                  </>
-                ) : (
-                  <>
-                    {paymentMethod === "transfer"
-                      ? "Confirm Payment"
-                      : "Pay Now"}{" "}
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
+              {!authLoading && !user ? (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 p-3 bg-yellow-500/5 border border-yellow-500/20 rounded-lg">
+                    <Lock className="w-4 h-4 text-yellow-400 shrink-0" />
+                    <p className="text-xs text-yellow-400">
+                      Sign in to buy coins — your wallet is linked to your
+                      account.
+                    </p>
+                  </div>
+                  <Link
+                    href="/auth/login"
+                    className="w-full py-3.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2"
+                  >
+                    Log in <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    href="/auth/signup"
+                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 bg-[var(--color-surface)] border border-[var(--color-border)] text-white font-semibold rounded-xl transition-all"
+                  >
+                    <User className="w-4 h-4" /> Create account
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  {error && (
+                    <div className="flex items-start gap-2 p-3 bg-red-500/5 border border-red-500/20 rounded-lg mb-3">
+                      <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                      <p className="text-xs text-red-400">{error}</p>
+                    </div>
+                  )}
 
-              <div className="mt-4 flex items-center gap-2 justify-center">
-                <Shield className="w-3.5 h-3.5 text-[var(--color-text-muted)]" />
-                <span className="text-xs text-[var(--color-text-muted)]">
-                  Secure payment · Instant credit
-                </span>
-              </div>
+                  <button
+                    onClick={handlePurchase}
+                    disabled={
+                      processing ||
+                      (isCustom ? customCoins <= 0 : !selectedPkg)
+                    }
+                    className="w-full py-3.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2"
+                  >
+                    {processing ? (
+                      <>
+                        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        Processing...
+                      </>
+                    ) : (
+                      <>
+                        {paymentMethod === "transfer"
+                          ? "Confirm Payment"
+                          : "Pay Now"}{" "}
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+
+                  <div className="mt-4 flex items-center gap-2 justify-center">
+                    <Shield className="w-3.5 h-3.5 text-[var(--color-text-muted)]" />
+                    <span className="text-xs text-[var(--color-text-muted)]">
+                      Secure payment · Instant credit
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

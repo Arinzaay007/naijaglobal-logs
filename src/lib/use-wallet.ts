@@ -77,7 +77,7 @@ export function useWallet() {
   // Add coins (deposit)
   const addCoins = useCallback(
     async (amount: number, description: string, orderId?: string) => {
-      if (!user) return false;
+      if (!user || !process.env.NEXT_PUBLIC_SUPABASE_URL) return false;
 
       // Insert transaction
       const { error: txnError } = await supabase
@@ -125,7 +125,7 @@ export function useWallet() {
   // Spend coins (purchase)
   const spendCoins = useCallback(
     async (amount: number, description: string, orderId?: string) => {
-      if (!user) return false;
+      if (!user || !process.env.NEXT_PUBLIC_SUPABASE_URL) return false;
 
       // Check balance
       const { data: wallet } = await supabase
@@ -150,14 +150,24 @@ export function useWallet() {
 
       if (txnError) return false;
 
-      // Update balance
-      await supabase
-        .from("wallets")
-        .update({
-          balance: wallet.balance - amount,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("user_id", user.id);
+      // Update balance atomically via RPC (SECURITY DEFINER)
+      const { error: rpcError } = await supabase.rpc("increment_balance", {
+        p_user_id: user.id,
+        p_amount: -amount,
+      });
+
+      // Fallback: direct update if RPC doesn't exist
+      if (rpcError) {
+        const { error: upError } = await supabase
+          .from("wallets")
+          .update({
+            balance: wallet.balance - amount,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("user_id", user.id);
+
+        if (upError) return false;
+      }
 
       await fetchBalance();
       await fetchTransactions();
@@ -169,7 +179,7 @@ export function useWallet() {
   // Refund coins
   const refundCoins = useCallback(
     async (amount: number, description: string, orderId?: string) => {
-      if (!user) return false;
+      if (!user || !process.env.NEXT_PUBLIC_SUPABASE_URL) return false;
 
       const { error: txnError } = await supabase
         .from("coin_transactions")

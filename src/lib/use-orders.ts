@@ -90,10 +90,29 @@ export function useOrders() {
     [user, fetchOrders]
   );
 
+  // Cancel order (e.g. payment failed after order rows were created)
+  const cancelOrder = useCallback(
+    async (orderId: string) => {
+      if (!user) return false;
+
+      const { error } = await supabase
+        .from("orders")
+        .update({ status: "cancelled", updated_at: new Date().toISOString() })
+        .eq("id", orderId)
+        .eq("user_id", user.id);
+
+      if (error) return false;
+      await fetchOrders();
+      return true;
+    },
+    [user, fetchOrders]
+  );
+
   return {
     orders,
     loading,
     createOrder,
+    cancelOrder,
     refresh: fetchOrders,
   };
 }

@@ -180,6 +180,51 @@ export const products: Product[] = [
   },
 ];
 
+export interface CoinPackage {
+  id: string;
+  coins: number;
+  price: number; // in NGN
+  bonus?: number;
+  popular?: boolean;
+}
+
+export const coinPackages: CoinPackage[] = [
+  {
+    id: "starter",
+    coins: 1000,
+    price: 1000,
+  },
+  {
+    id: "basic",
+    coins: 2500,
+    price: 2500,
+  },
+  {
+    id: "standard",
+    coins: 5000,
+    price: 5000,
+    bonus: 250,
+    popular: true,
+  },
+  {
+    id: "premium",
+    coins: 10000,
+    price: 10000,
+    bonus: 750,
+  },
+  {
+    id: "whale",
+    coins: 25000,
+    price: 25000,
+    bonus: 2500,
+  },
+  {
+    id: "custom",
+    coins: 0,
+    price: 0,
+  },
+];
+
 export const platformMeta: Record<
   Platform,
   { icon: string; color: string; productCount: number }
