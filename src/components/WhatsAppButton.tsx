@@ -1,5 +1,3 @@
-"use client";
-
 import { MessageCircle } from "lucide-react";
 
 export function WhatsAppButton() {
@@ -8,10 +6,11 @@ export function WhatsAppButton() {
       href="https://wa.me/2347014841317"
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[#25D366] hover:bg-[#128C7E] text-white rounded-full flex items-center justify-center shadow-lg transition-all hover:scale-110 animate-pulse-glow"
+      className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-5 py-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-sm font-bold rounded-full shadow-xl shadow-black/20 transition-all hover:scale-105"
       aria-label="Chat on WhatsApp"
     >
-      <MessageCircle className="w-6 h-6" />
+      <MessageCircle className="w-5 h-5" />
+      Need help?
     </a>
   );
 }

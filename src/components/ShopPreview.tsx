@@ -4,7 +4,7 @@ import { useState } from "react";
 import { products, type Platform } from "@/lib/data";
 import { ProductCard } from "./ProductCard";
 import { cn } from "@/lib/utils";
-import { Search } from "lucide-react";
+import { Search, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 const filters: ("All" | Platform)[] = [
@@ -31,14 +31,14 @@ export function ShopPreview() {
   });
 
   return (
-    <section id="shop" className="py-20">
+    <section id="shop" className="py-20 bg-[var(--color-bg)]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section header */}
         <div className="text-center mb-10">
-          <p className="text-sm font-medium text-[var(--color-primary)] uppercase tracking-wide mb-2">
+          <p className="text-[11px] font-bold text-[var(--color-primary-dark)] uppercase tracking-[0.2em] mb-2">
             Shop the catalogue
           </p>
-          <h2 className="text-3xl sm:text-4xl font-bold">
+          <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--color-text)]">
             Find your next account
           </h2>
           <p className="mt-3 text-[var(--color-text-muted)]">
@@ -55,7 +55,7 @@ export function ShopPreview() {
               placeholder="Search accounts..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg text-sm text-white placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-primary)]/50 transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-[var(--color-border)] rounded-lg text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-primary)]/60 focus:ring-2 focus:ring-[var(--color-primary)]/15 transition-colors"
             />
           </div>
 
@@ -65,10 +65,10 @@ export function ShopPreview() {
                 key={f}
                 onClick={() => setActive(f)}
                 className={cn(
-                  "px-3.5 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-all",
+                  "px-3.5 py-1.5 text-xs font-bold rounded-full whitespace-nowrap transition-all",
                   active === f
-                    ? "bg-[var(--color-primary)] text-white"
-                    : "bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-white hover:border-[var(--color-primary)]/30"
+                    ? "bg-[var(--color-deep)] text-white shadow-sm"
+                    : "bg-white border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:border-[var(--color-primary)]/40"
                 )}
               >
                 {f}
@@ -96,9 +96,10 @@ export function ShopPreview() {
         <div className="mt-10 text-center">
           <Link
             href="/shop"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 text-white font-medium rounded-xl transition-all"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-white border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 text-[var(--color-text)] font-bold rounded-xl shadow-sm transition-all"
           >
-            View all {products.length} products →
+            View all {products.length} products
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>
