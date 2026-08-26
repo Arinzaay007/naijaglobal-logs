@@ -12,26 +12,6 @@ import {
   Headphones,
 } from "lucide-react";
 
-/* Decorative mini-QR for the poster (purely visual) */
-function MiniQR() {
-  const cells = [
-    1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0,
-    1, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1,
-    0,
-  ];
-  return (
-    <div className="bg-white rounded-[4px] p-1 grid grid-cols-7 gap-[1px] w-8 h-8 shrink-0">
-      {cells.map((c, i) => (
-        <span
-          key={i}
-          className={c ? "bg-[#101410]" : "bg-white"}
-          style={{ width: "100%", height: "100%" }}
-        />
-      ))}
-    </div>
-  );
-}
-
 const features = [
   {
     icon: <ShieldCheck className="w-5 h-5" />,
@@ -144,75 +124,13 @@ export function Hero() {
 
             {/* ===== Right: tilted poster ===== */}
             <div className="relative mx-auto w-full max-w-[360px] lg:max-w-[380px] animate-fade-in">
-              <div className="relative rotate-[3deg] rounded-[26px] overflow-hidden ring-1 ring-white/15 shadow-2xl shadow-black/40 bg-gradient-to-b from-[#128a41] to-[#07401e]">
-                {/* Poster header */}
-                <div className="pt-7 pb-4 text-center px-6">
-                  <p className="font-display text-2xl font-extrabold tracking-tight text-white">
-                    Naija<span className="text-[var(--color-lime)]">g</span>lobal
-                  </p>
-                  <p className="mt-1 text-[9px] font-bold tracking-[0.45em] text-white/70">
-                    <span className="text-[var(--color-lime)]">—</span> LOGS{" "}
-                    <span className="text-[var(--color-lime)]">—</span>
-                  </p>
-                  <p className="mt-3 text-[13px] font-semibold text-white/90 leading-snug">
-                    Bros, that social media account
-                    <br />
-                    wey you dey find?
-                  </p>
-                </div>
-
-                {/* Poster headline + platforms */}
-                <div className="flex items-start justify-between px-6 pb-3">
-                  <p className="font-display font-black leading-[0.95] text-[38px] tracking-tight">
-                    E DEY
-                    <br />
-                    <span className="text-[var(--color-lime)]">FOR</span>
-                    <br />
-                    HERE!
-                  </p>
-                  <div className="text-right text-[10px] font-semibold text-white/80 leading-relaxed pt-1">
-                    LinkedIn{" "}
-                    <span className="text-[var(--color-lime)]">{"//"}</span>{" "}
-                    Facebook
-                    <br />
-                    Instagram{" "}
-                    <span className="text-[var(--color-lime)]">{"//"}</span>{" "}
-                    TikTok
-                    <br />
-                    Snapchat{" "}
-                    <span className="text-[var(--color-lime)]">{"//"}</span>{" "}
-                    X(Twitter)
-                  </div>
-                </div>
-
-                {/* Poster art */}
+              <div className="relative rotate-[3deg] rounded-[26px] overflow-hidden ring-1 ring-white/15 shadow-2xl shadow-black/40">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/poster-art.jpg"
-                  alt="Happy customer pointing at available social accounts"
-                  className="w-full h-[300px] object-cover object-top"
+                  src="/poster.jpg"
+                  alt="Naijaglobal Logs poster — Bros, that social media account wey you dey find? E dey for here! We are always available 24/7. WhatsApp 07014841317"
+                  className="w-full h-auto block"
                 />
-
-                {/* Poster bottom bar */}
-                <div className="flex items-center justify-between gap-3 px-5 py-3 bg-black/30">
-                  <p className="text-[10px] font-semibold text-white/80">
-                    We are always available{" "}
-                    <span className="text-[var(--color-lime)] font-bold">
-                      24/7
-                    </span>
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <div className="bg-[var(--color-lime)] rounded-md px-2.5 py-1.5 text-center leading-none">
-                      <p className="text-[6px] font-extrabold tracking-widest text-[#0c2b12]">
-                        WHATSAPP
-                      </p>
-                      <p className="text-[10px] font-extrabold text-[#0c2b12] mt-0.5">
-                        07014841317
-                      </p>
-                    </div>
-                    <MiniQR />
-                  </div>
-                </div>
               </div>
 
               {/* Floating chip: stock */}
