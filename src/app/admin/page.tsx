@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 import { AdminOrders } from "@/components/AdminOrders";
+import { AdminDeposits } from "@/components/AdminDeposits";
 import { cn } from "@/lib/utils";
 import {
   Plus,
@@ -68,7 +69,7 @@ export default function AdminPage() {
   const [filterPlatform, setFilterPlatform] = useState("All");
   const [adminKey, setAdminKey] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
-  const [tab, setTab] = useState<"products" | "orders">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "deposits">("products");
 
   const fetchProducts = useCallback(async () => {
     const { data, error } = await supabase
@@ -264,6 +265,7 @@ export default function AdminPage() {
             [
               { id: "products" as const, label: "Products" },
               { id: "orders" as const, label: "Orders" },
+              { id: "deposits" as const, label: "Deposits" },
             ]
           ).map((t) => (
             <button
@@ -283,6 +285,8 @@ export default function AdminPage() {
 
         {tab === "orders" ? (
           <AdminOrders />
+        ) : tab === "deposits" ? (
+          <AdminDeposits />
         ) : (
         <div>
         {/* Message */}

@@ -74,6 +74,34 @@ export function useWallet() {
     fetchTransactions();
   }, [fetchBalance, fetchTransactions]);
 
+  // Request a coin deposit (payment pending admin verification).
+  // Does NOT touch the balance — admin credits it via mark-paid.
+  const requestDeposit = useCallback(
+    async (amount: number, description: string, reference?: string) => {
+      if (!user || !process.env.NEXT_PUBLIC_SUPABASE_URL) return false;
+
+      const fullDescription = reference
+        ? `${description} · Ref: ${reference}`
+        : description;
+
+      const { error } = await supabase
+        .from("coin_transactions")
+        .insert({
+          user_id: user.id,
+          type: "deposit",
+          amount,
+          description: fullDescription,
+          status: "pending",
+        });
+
+      if (error) return false;
+
+      await fetchTransactions();
+      return true;
+    },
+    [user, fetchTransactions]
+  );
+
   // Add coins (deposit)
   const addCoins = useCallback(
     async (amount: number, description: string, orderId?: string) => {
@@ -227,6 +255,7 @@ export function useWallet() {
     transactions,
     loading,
     addCoins,
+    requestDeposit,
     spendCoins,
     refundCoins,
     hasEnough,

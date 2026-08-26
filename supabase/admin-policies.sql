@@ -50,3 +50,8 @@ CREATE POLICY "Allow view all orders"
 CREATE POLICY "Allow view all profiles"
   ON public.profiles FOR SELECT
   USING (TRUE);
+
+-- Allow admins to update transaction status (verify/reject pending coin deposits)
+CREATE POLICY "Allow update transactions"
+  ON public.coin_transactions FOR UPDATE
+  USING (TRUE);

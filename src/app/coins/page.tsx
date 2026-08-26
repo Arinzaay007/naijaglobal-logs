@@ -23,11 +23,12 @@ import Link from "next/link";
 type PaymentMethod = "card" | "transfer";
 
 export default function CoinsPage() {
-  const { balance, addCoins } = useWallet();
+  const { balance, requestDeposit } = useWallet();
   const { user, loading: authLoading } = useAuth();
   const [selected, setSelected] = useState<string>("standard");
   const [customAmount, setCustomAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("transfer");
+  const [reference, setReference] = useState("");
   const [processing, setProcessing] = useState(false);
   const [success, setSuccess] = useState(false);
   const [creditedAmount, setCreditedAmount] = useState(0);
@@ -47,11 +48,14 @@ export default function CoinsPage() {
     setError("");
     setProcessing(true);
 
-    const ok = await addCoins(
+    const baseDescription = isCustom
+      ? "Coin deposit — Custom amount"
+      : `Coin deposit — ${selectedPkg?.id} package${selectedPkg?.bonus ? ` (+${selectedPkg.bonus} bonus)` : ""}`;
+
+    const ok = await requestDeposit(
       coins,
-      isCustom
-        ? "Coin deposit — Custom amount"
-        : `Coin deposit — ${selectedPkg?.id} package${selectedPkg?.bonus ? ` (+${selectedPkg.bonus} bonus)` : ""}`
+      baseDescription,
+      reference.trim() || undefined
     );
 
     if (ok) {
@@ -59,7 +63,7 @@ export default function CoinsPage() {
       setSuccess(true);
     } else {
       setError(
-        "We couldn't credit your wallet. Make sure your account is set up, then try again."
+        "We couldn't record your payment. Make sure your account is set up, then try again."
       );
     }
     setProcessing(false);
@@ -73,19 +77,21 @@ export default function CoinsPage() {
             <Coins className="w-10 h-10 text-[var(--color-primary)]" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold mb-3">
-            Coins Credited! 🎉
+            Payment Submitted! ⏳
           </h1>
           <p className="text-[var(--color-text-muted)] mb-2">
             <span className="text-2xl font-bold text-[var(--color-primary)]">
               +{creditedAmount.toLocaleString()} NGC
             </span>{" "}
-            has been added to your wallet.
+            is being verified.
           </p>
           <p className="text-sm text-[var(--color-text-muted)] mb-8">
-            Your new balance is{" "}
+            We&apos;ll confirm your payment and credit your wallet shortly.
+            Your current balance is{" "}
             <span className="text-white font-semibold">
               {balance.toLocaleString()} NGC
             </span>
+            — you can track the deposit in your wallet.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
@@ -245,7 +251,7 @@ export default function CoinsPage() {
                   id: "card" as const,
                   icon: <CreditCard className="w-5 h-5" />,
                   label: "Card Payment",
-                  desc: "Pay with debit/credit card, instant credit",
+                  desc: "Pay with debit/credit card, verified within minutes",
                 },
               ].map((m) => (
                 <button
@@ -302,9 +308,21 @@ export default function CoinsPage() {
                     </div>
                   ))}
                 </div>
+                {/* Transfer reference */}
+                <div className="mt-3">
+                  <label className="block text-xs text-[var(--color-text-muted)] mb-1.5">
+                    Transfer reference (optional — helps us find your payment faster)
+                  </label>
+                  <input
+                    value={reference}
+                    onChange={(e) => setReference(e.target.value)}
+                    placeholder="e.g. OPAY 4821 9932 or your transfer ID"
+                    className="w-full px-3 py-2.5 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-lg text-sm text-white placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-primary)]/50 font-mono"
+                  />
+                </div>
                 <p className="mt-3 text-xs text-[var(--color-text-muted)]">
                   After transferring, click &quot;Confirm Payment&quot; below.
-                  Coins will be credited once we verify your payment.
+                  We&apos;ll verify the transfer and credit your coins shortly.
                 </p>
               </div>
             )}
@@ -420,7 +438,7 @@ export default function CoinsPage() {
                   <div className="mt-4 flex items-center gap-2 justify-center">
                     <Shield className="w-3.5 h-3.5 text-[var(--color-text-muted)]" />
                     <span className="text-xs text-[var(--color-text-muted)]">
-                      Secure payment · Instant credit
+                      Secure payment · Verified within minutes
                     </span>
                   </div>
                 </>
