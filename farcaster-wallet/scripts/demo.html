@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Farcaster client bridge — demo host</title>
+<style>
+  body { font: 14px/1.5 ui-monospace, monospace; margin: 0; display: grid; grid-template-columns: 1fr 380px; height: 100vh; background:#111; color:#ddd; }
+  #left { padding: 16px; display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+  #frame { border: 0; width: 100%; height: 100vh; background:#0e0e12; }
+  button, select { padding: 6px 10px; background:#222; color:#ddd; border:1px solid #444; border-radius:6px; cursor:pointer; font: inherit; }
+  button:hover { border-color:#7c5cff; }
+  #log { white-space: pre-wrap; background:#000; border:1px solid #333; border-radius:8px; padding:10px; flex:1; overflow:auto; min-height:200px; }
+  .row { display:flex; gap:6px; flex-wrap: wrap; }
+  h1 { font-size:15px; margin: 0 0 4px; color:#7c5cff; }
+  .grp { border:1px solid #333; border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:6px; }
+  .grp b { color:#888; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+</style>
+</head>
+<body>
+  <div id="left">
+    <h1>demo host — replays the EmbeddedWallet parent protocol (EmbeddedWallet.tsx)</h1>
+
+    <div class="grp"><b>bridge status</b>
+      <div id="status">waiting for wallet ack…</div>
+      <div class="row"><button id="tx-state-log">state: —</button></div>
+    </div>
+
+    <div class="grp"><b>init channel (wallet → parent)</b>
+      <div class="row"><span>wallet calls `auth` — logged automatically when used</span></div>
+    </div>
+
+    <div class="grp"><b>walletProvider channel (parent → wallet)</b>
+      <div class="row">
+        <button data-call="send_token">send_token (0.001 ETH base → vitalik.eth)</button>
+        <button data-call="swap_token">swap_token (native→USDC base)</button>
+        <button data-call="refresh">refresh</button>
+        <button data-call="clear_preview_requests">clear_preview_requests</button>
+        <button data-call="navigate">navigate Token</button>
+        <button data-call="silently_sign_manifest">silently_sign_manifest demo.xyz</button>
+        <button data-call="silently_sign_auth_message">silently_sign_auth_message</button>
+        <button data-call="logout">logout</button>
+      </div>
+    </div>
+
+    <div class="grp"><b>ethProvider channel (parent → wallet, EIP-1193)</b>
+      <div class="row">
+        <button data-eth="eth_requestAccounts">eth_requestAccounts</button>
+        <button data-eth="eth_accounts">eth_accounts</button>
+        <button data-eth="eth_chainId">eth_chainId</button>
+        <button data-eth="eth_getBalance">eth_getBalance(self)</button>
+        <button data-eth="personal_sign">personal_sign</button>
+        <button data-eth="eth_signTypedData_v4">eth_signTypedData_v4</button>
+        <button data-eth="wallet_sendCalls">wallet_sendCalls</button>
+        <button data-eth="wallet_getCapabilities">wallet_getCapabilities</button>
+        <button data-eth="wallet_switchEthereumChain">switch→mainnet</button>
+        <button data-eth="disconnect">disconnect</button>
+      </div>
+    </div>
+
+    <div class="grp"><b>solanaProvider channel (parent → wallet)</b>
+      <div class="row"><button data-solana="connect">solana connect (expect explicit decline)</button></div>
+    </div>
+
+    <b>log</b>
+    <div id="log"></div>
+  </div>
+  <iframe id="frame" title="wallet"></iframe>
+
+<script>
+const WALLET_ORIGIN = 'http://localhost:8082';
+const id = crypto.randomUUID();
+const logEl = document.getElementById('log');
+const statusEl = document.getElementById('status');
+const stateEl = document.getElementById('tx-state-log');
+
+function log(...args) {
+  const line = args.map(a => typeof a === 'string' ? a : JSON.stringify(a)).join(' ');
+  logEl.textContent += line + '\n';
+  logEl.scrollTop = logEl.scrollHeight;
+  console.log('[demo]', ...args);
+  window.lastLog = line;
+  window.logHistory = (window.logHistory || []).concat(line);
+}
+
+// ---- exact parent framing from messageChannelRpc: { [channelName]: jsonrpc } ----
+let msgId = 0;
+const pending = new Map();
+function makeClient(channelName, port) {
+  const request = (method, params) => new Promise((resolve, reject) => {
+    const rid = ++msgId;
+    pending.set(rid, { resolve, reject });
+    port.postMessage({ [channelName]: { jsonrpc: '2.0', id: rid, method, ...(params === undefined ? {} : { params }) } });
+  });
+  function onMessage(e) {
+    const m = e.data && e.data[channelName];
+    if (!m || m.method) return;
+    const p = pending.get(m.id);
+    if (!p) return;
+    pending.delete(m.id);
+    if (m.error) {
+      const err = new Error(m.error.message);
+      err.code = m.error.code;
+      p.reject(err);
+    } else p.resolve(m.result);
+  }
+  port.addEventListener('message', onMessage);
+  return { request };
+}
+
+function makeServer(channelName, port, handler) {
+  port.addEventListener('message', async (e) => {
+    const m = e.data && e.data[channelName];
+    if (!m || !m.method) return;
+    let response;
+    try {
+      const result = await handler(m.method, m.params);
+      response = { jsonrpc: '2.0', id: m.id, result: result === undefined ? null : result };
+    } catch (err) {
+      response = { jsonrpc: '2.0', id: m.id, error: { code: err.code || -32603, message: err.message || String(err) } };
+    }
+    port.postMessage({ [channelName]: response });
+  });
+}
+
+const initChannel = new MessageChannel();
+const walletChannel = new MessageChannel();
+const ethProviderChannel = new MessageChannel();
+const solanaProviderChannel = new MessageChannel();
+
+// init channel server: wallet calls 'auth'
+let authCalls = 0;
+makeServer('init', initChannel.port1, (method) => {
+  if (method === 'auth') {
+    authCalls++;
+    // unsigned mock JWT with a fid claim so silently_sign_manifest can read it
+    const header = btoa(JSON.stringify({ alg: 'none' })).replace(/=+$/,'');
+    const payload = btoa(JSON.stringify({ fid: 42, sub: 42 })).replace(/=+$/,'');
+    return { authToken: `${header}.${payload}.demo`, siwfMessage: '', siwfSignature: '' };
+  }
+  throw new Error('method not found: ' + method);
+});
+
+// warpcast channel server: wallet -> parent notifications
+makeServer('warpcast', walletChannel.port1, (method, params) => {
+  log(`warpcast <- ${method}`, params ?? '');
+  switch (method) {
+    case 'connected':
+      statusEl.textContent = `connected: ${params.connected}`;
+      window.connected = params.connected;
+      return;
+    case 'report_transaction_state':
+      stateEl.textContent = `state: ${params.state} ${params.metadata ? JSON.stringify(params.metadata) : ''}`;
+      return;
+    case 'get_connection_context':
+      return { domain: 'demo-host.local', iconUrl: '' };
+    case 'send_token_result': case 'swap_token_result': case 'sign_in_with_auth_address_result':
+      window.lastResult = { method, result: params.result };
+      return;
+    case 'open_wallet': case 'close_wallet': case 'navigate': case 'eth_provider_event':
+      return;
+    case 'report_wallet_locked': return;
+    default: throw new Error('method not found: ' + method);
+  }
+});
+
+const walletClient = makeClient('walletProvider', walletChannel.port1);
+const ethClient = makeClient('ethProvider', ethProviderChannel.port1);
+const solanaClient = makeClient('solanaProvider', solanaProviderChannel.port1);
+
+// ---- handshake: wait for { fcinit:'v1', id } from the iframe, then transfer ports ----
+window.addEventListener('message', (e) => {
+  const d = e.data;
+  if (e.origin !== WALLET_ORIGIN) return;
+  if (d && d.type === 'theme') return;
+  if (d && d.fcinit === 'v1' && d.id === id && !window.handshakeDone) {
+    window.handshakeDone = true;
+    log('handshake ack received, transferring 4 ports');
+    const w = document.getElementById('frame').contentWindow;
+    w.postMessage({ type: 'theme', theme: 'dark' }, WALLET_ORIGIN);
+    w.postMessage({ fcinit: 'v1', id }, WALLET_ORIGIN, [
+      initChannel.port2, walletChannel.port2, ethProviderChannel.port2, solanaProviderChannel.port2,
+    ]);
+    initChannel.port1.start(); walletChannel.port1.start();
+    ethProviderChannel.port1.start(); solanaProviderChannel.port1.start();
+    statusEl.textContent = 'handshake complete';
+  }
+});
+
+document.getElementById('frame').src = WALLET_ORIGIN + '/?id=' + id;
+
+const SELF = '0x0000000000000000000000000000000000000000';
+const handlers = {
+  send_token: () => walletClient.request('send_token', { sendIntent: { chain: 'base', ca: 'native', amount: '0.001', recipientAddress: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045' }, attributedDomain: 'demo-host.local' }),
+  swap_token: () => walletClient.request('swap_token', { swapIntent: { sellToken: 'eip155:8453/native', buyToken: 'eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', sellAmount: '0.0005' }, attributedDomain: 'demo-host.local' }),
+  refresh: () => walletClient.request('refresh'),
+  clear_preview_requests: () => walletClient.request('clear_preview_requests'),
+  navigate: () => walletClient.request('navigate', { path: 'Token', params: { chain: 'base', ca: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' } }),
+  silently_sign_manifest: () => walletClient.request('silently_sign_manifest', { domain: 'demo.xyz' }),
+  silently_sign_auth_message: () => walletClient.request('silently_sign_auth_message', { message: 'demo auth message' }),
+  logout: () => walletClient.request('logout'),
+};
+
+const ethHandlers = {
+  eth_requestAccounts: () => ethClient.request('eth_requestAccounts'),
+  eth_accounts: () => ethClient.request('eth_accounts'),
+  eth_chainId: () => ethClient.request('eth_chainId'),
+  eth_getBalance: async () => {
+    const accounts = await ethClient.request('eth_accounts').catch(() => []);
+    return ethClient.request('eth_getBalance', [accounts[0] || (window.lastAccount ?? SELF), 'latest']);
+  },
+  personal_sign: () => ethClient.request('personal_sign', ['0x68656c6c6f2066726f6d207468652064656d6f20686f7374', window.lastAccount ?? SELF]),
+  eth_signTypedData_v4: () => ethClient.request('eth_signTypedData_v4', [window.lastAccount ?? SELF, JSON.stringify({
+    domain: { name: 'DemoHost', version: '1', chainId: 8453, verifyingContract: '0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC' },
+    types: { EIP712Domain: [
+      { name: 'name', type: 'string' }, { name: 'version', type: 'string' },
+      { name: 'chainId', type: 'uint256' }, { name: 'verifyingContract', type: 'address' } ],
+      Demo: [ { name: 'contents', type: 'string' } ] },
+    primaryType: 'Demo',
+    message: { contents: 'hello typed data' },
+  })]),
+  wallet_sendCalls: () => ethClient.request('wallet_sendCalls', [{ version: '1.0', chainId: '0x2105', from: window.lastAccount ?? SELF, calls: [{ to: '0x000000000000000000000000000000000000dEaD', value: '0x0', data: '0x' }] }]),
+  wallet_getCapabilities: () => ethClient.request('wallet_getCapabilities', [window.lastAccount ?? SELF, ['0x2105']]),
+  wallet_switchEthereumChain: () => ethClient.request('wallet_switchEthereumChain', [{ chainId: '0x1' }]),
+  disconnect: () => ethClient.request('disconnect'),
+};
+
+async function run(label, fn) {
+  log(`-> ${label}`);
+  try {
+    const result = await fn();
+    log(`<- ${label}:`, result === null ? 'null' : result);
+    if (Array.isArray(result) && result[0] && /^0x[0-9a-fA-F]{40}$/.test(result[0])) window.lastAccount = result[0];
+    return result;
+  } catch (e) {
+    log(`!! ${label} error: ${e.code ?? ''} ${e.message}`);
+    throw e;
+  }
+}
+
+document.querySelectorAll('[data-call]').forEach((b) => (b.onclick = () => run(b.dataset.call, handlers[b.dataset.call]).catch(() => {})));
+document.querySelectorAll('[data-eth]').forEach((b) => (b.onclick = () => run(b.dataset.eth, ethHandlers[b.dataset.eth]).catch(() => {})));
+document.querySelectorAll('[data-solana]').forEach((b) => (b.onclick = () => run('solana:' + b.dataset.solana, () => solanaClient.request(b.dataset.solana)).catch(() => {})));
+
+// test hooks
+window.demoRun = run;
+window.ethClient = ethClient;
+window.walletClient = walletClient;
+window.solanaClient = solanaClient;
+window.getAuthCalls = () => authCalls;
+</script>
+</body>
+</html>
