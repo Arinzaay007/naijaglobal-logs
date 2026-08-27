@@ -6,10 +6,11 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.DEMO_PORT || 8083);
 const WALLET_ORIGIN = process.env.WALLET_ORIGIN || 'http://localhost:8082';
-const root = new URL('.', import.meta.url).pathname;
+const root = fileURLToPath(new URL('.', import.meta.url));
 
 const server = createServer(async (req, res) => {
   const path = (req.url || '/').split('?')[0];

@@ -8,12 +8,13 @@ import { createServer } from 'node:http';
 import { readFile, copyFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const args = new Set(process.argv.slice(2));
 const SERVE = args.has('--serve');
 const WATCH = args.has('--watch');
 const PORT = Number(process.env.PORT || 8082);
-const root = new URL('.', import.meta.url).pathname;
+const root = fileURLToPath(new URL('.', import.meta.url));
 
 const buildOptions = {
   entryPoints: [join(root, 'src/app.ts')],
